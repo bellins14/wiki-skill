@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>wiki-skill — A persistent knowledge base for Claude</title>
+  <meta name="description" content="Turn Claude into a disciplined wiki maintainer. Knowledge that compounds instead of disappearing into chat history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAFAF8;
+      --bg-alt: #F0EFEB;
+      --bg-card: #FFFFFF;
+      --text: #1A1A1A;
+      --text-secondary: #5C5C5C;
+      --text-tertiary: #8A8A8A;
+      --accent: #3B3FB0;
+      --accent-light: #8A8DF0;
+      --accent-glow: rgba(138, 141, 240, 0.12);
+      --border: #E2E0DB;
+      --code-bg: #1C1E26;
+      --code-text: #D4D4D8;
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'DM Sans', -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --max-w: 960px;
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(250, 250, 248, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.3s;
+    }
+
+    nav.scrolled { box-shadow: 0 1px 12px rgba(0,0,0,0.06); }
+
+    nav .inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    nav .logo {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    nav .links { display: flex; gap: 28px; align-items: center; }
+    nav .links a {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    nav .links a:hover { color: var(--text); }
+
+    .btn-nav {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 13px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-nav:hover { background: #2C2F8F; transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 140px 24px 80px;
+      text-align: center;
+    }
+
+    .hero .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(59, 63, 176, 0.15);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 32px;
+    }
+
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 6vw, 4.2rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 24px;
+      font-weight: 400;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero p {
+      max-width: 580px;
+      margin: 0 auto 40px;
+      font-size: 18px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 32px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { background: #2C2F8F; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(59,63,176,0.2); }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 14px 32px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary:hover { border-color: var(--accent-light); background: var(--accent-glow); }
+
+    /* ─── SECTIONS ─── */
+    section {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    section h2 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 2.6rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 400;
+      margin-bottom: 20px;
+    }
+
+    section > p {
+      max-width: 640px;
+      color: var(--text-secondary);
+      font-size: 17px;
+      line-height: 1.8;
+      margin-bottom: 48px;
+    }
+
+    /* ─── PROBLEM / SOLUTION ─── */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    .compare-card {
+      padding: 32px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .compare-card.before {
+      background: #FFF;
+    }
+
+    .compare-card.after {
+      background: var(--accent-glow);
+      border-color: rgba(59,63,176,0.15);
+    }
+
+    .compare-card h3 {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+
+    .compare-card.before h3 { color: var(--text-tertiary); }
+    .compare-card.after h3 { color: var(--accent); }
+
+    .compare-card p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ─── STEPS ─── */
+    .steps {
+      display: grid;
+      gap: 0;
+      counter-reset: step;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 24px;
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
+      counter-increment: step;
+    }
+
+    .step:last-child { border-bottom: none; }
+
+    .step-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 22px;
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .step h3 {
+      font-family: var(--sans);
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .step p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ─── COMMANDS ─── */
+    .commands-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .command-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .command-card:hover {
+      border-color: var(--accent-light);
+      box-shadow: 0 4px 16px rgba(59,63,176,0.08);
+    }
+
+    .command-card code {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-glow);
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .command-card h4 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .command-card p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    /* ─── INSTALL ─── */
+    .install-block {
+      background: var(--code-bg);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .install-block .label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7B7D85;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .install-block pre {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--code-text);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .install-block pre span.comment { color: #6A6D78; }
+    .install-block pre span.cmd { color: #A8D8A8; }
+
+    .install-note {
+      font-size: 14px;
+      color: var(--text-tertiary);
+      margin-bottom: 48px;
+    }
+
+    /* ─── DOMAINS ─── */
+    .domains-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .domain-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .domain-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+
+    .domain-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .domain-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .domain-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ─── CREDITS ─── */
+    .credits-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .credits-card .icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .credits-card p { color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
+    .credits-card a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 40px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    footer p { font-size: 13px; color: var(--text-tertiary); }
+    footer a { color: var(--text-secondary); text-decoration: none; font-size: 13px; }
+    footer a:hover { color: var(--accent); }
+    footer .footer-links { display: flex; gap: 24px; }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 680px) {
+      .compare-grid { grid-template-columns: 1fr; }
+      .step { grid-template-columns: 48px 1fr; gap: 16px; }
+      .credits-card { flex-direction: column; }
+      nav .links a:not(.btn-nav) { display: none; }
+      .hero { padding: 120px 20px 60px; }
+      section { padding: 60px 20px; }
+    }
+
+    /* ─── ANIMATIONS ─── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stagger-1 { transition-delay: 0.1s; }
+    .stagger-2 { transition-delay: 0.2s; }
+    .stagger-3 { transition-delay: 0.3s; }
+    .stagger-4 { transition-delay: 0.4s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="inner">
+      <a href="#" class="logo">wiki-skill</a>
+      <div class="links">
+        <a href="#how">How It Works</a>
+        <a href="#commands">Commands</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/bellins14/wiki-skill" target="_blank" class="btn-nav">GitHub &rarr;</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="badge fade-up">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Claude Code Skill
+    </div>
+    <h1 class="fade-up stagger-1">Knowledge that <em>compounds</em>,<br>doesn't disappear</h1>
+    <p class="fade-up stagger-2">
+      Turn Claude into a wiki maintainer for your projects. Instead of losing insights in chat history, build a structured knowledge base that grows with every document you add and every question you ask.
+    </p>
+    <div class="hero-actions fade-up stagger-3">
+      <a href="https://github.com/bellins14/wiki-skill" target="_blank" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        View on GitHub
+      </a>
+      <a href="#install" class="btn-secondary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Install now
+      </a>
+    </div>
+  </header>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="section-label fade-up">The Problem</div>
+    <h2 class="fade-up stagger-1">What happens to all that knowledge?</h2>
+    <p class="fade-up stagger-2">Every conversation with Claude produces valuable insights. Summaries, decisions, analyses, connections between ideas. But when the chat ends, it all vanishes. Next time, you start from zero.</p>
+
+    <div class="compare-grid">
+      <div class="compare-card before fade-up stagger-2">
+        <h3>Without wiki-skill</h3>
+        <p>You ask Claude about your project. It reads your files, gives a great answer, and the conversation closes. Tomorrow you ask a related question &mdash; Claude has to re-discover everything. Nothing accumulates. Every session starts from scratch.</p>
+      </div>
+      <div class="compare-card after fade-up stagger-3">
+        <h3>With wiki-skill</h3>
+        <p>Claude builds a structured wiki inside your project. Every document, decision, and insight gets filed, cross-referenced, and maintained. Tomorrow, Claude reads the wiki first &mdash; it already knows the context. Knowledge compounds over time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="section-label fade-up">How It Works</div>
+    <h2 class="fade-up stagger-1">Three layers, one command to start</h2>
+    <p class="fade-up stagger-2">The wiki sits between you and your raw documents. Claude reads, synthesizes, and maintains everything. You curate and explore.</p>
+
+    <div class="steps">
+      <div class="step fade-up">
+        <div class="step-number">1</div>
+        <div>
+          <h3>Install &amp; initialize</h3>
+          <p>Add the skill to Claude Code and type <code>/wiki-init</code>. Claude scans your project, auto-detects the project type (research, reading, business, etc.), creates the wiki structure, and configures everything. No setup questions unless truly needed.</p>
+        </div>
+      </div>
+      <div class="step fade-up">
+        <div class="step-number">2</div>
+        <div>
+          <h3>Feed it documents</h3>
+          <p>Drop files into <code>raw/inbox/</code> or paste content directly, then type <code>/wiki-ingest</code>. Claude reads each document, writes a summary page, identifies entities and concepts, creates cross-references, and flags contradictions with existing knowledge.</p>
+        </div>
+      </div>
+      <div class="step fade-up">
+        <div class="step-number">3</div>
+        <div>
+          <h3>Query &amp; maintain</h3>
+          <p>Ask questions with <code>/wiki-query</code> &mdash; Claude answers from the wiki with citations, and you can save good answers as new wiki pages. Run <code>/wiki-update</code> to sync the wiki with your latest work, or <code>/wiki-lint</code> to catch gaps and contradictions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMANDS -->
+  <section id="commands">
+    <div class="section-label fade-up">Commands</div>
+    <h2 class="fade-up stagger-1">Five commands, everything you need</h2>
+    <p class="fade-up stagger-2">Type these in any Claude Code session. The wiki does the rest.</p>
+
+    <div class="commands-grid">
+      <div class="command-card fade-up">
+        <code>/wiki-init</code>
+        <h4>Initialize</h4>
+        <p>Auto-detects your project and creates the wiki structure. Configures CLAUDE.md so every future session knows about the wiki.</p>
+      </div>
+      <div class="command-card fade-up stagger-1">
+        <code>/wiki-ingest</code>
+        <h4>Add knowledge</h4>
+        <p>Processes documents into structured wiki pages. Summaries, entities, concepts, and cross-references &mdash; all created automatically.</p>
+      </div>
+      <div class="command-card fade-up stagger-2">
+        <code>/wiki-query</code>
+        <h4>Ask questions</h4>
+        <p>Search your knowledge base. Claude reads relevant pages and synthesizes answers with citations. Save good answers as wiki pages.</p>
+      </div>
+      <div class="command-card fade-up stagger-3">
+        <code>/wiki-lint</code>
+        <h4>Health check</h4>
+        <p>Find orphan pages, missing cross-references, contradictions between sources, stale content, and knowledge gaps.</p>
+      </div>
+      <div class="command-card fade-up stagger-4">
+        <code>/wiki-update</code>
+        <h4>Stay in sync</h4>
+        <p>Checks your recent git commits, file changes, and decisions against the wiki. Updates what's fallen out of date.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOMAINS -->
+  <section id="domains">
+    <div class="section-label fade-up">Domains</div>
+    <h2 class="fade-up stagger-1">Works for any kind of project</h2>
+    <p class="fade-up stagger-2">The skill ships with templates for four project types, auto-detected from your file structure.</p>
+
+    <div class="domains-grid">
+      <div class="domain-card fade-up">
+        <span class="domain-icon">&#x1F52C;</span>
+        <h4>Research</h4>
+        <p>Papers, datasets, experiments, findings. Track your evolving thesis across sources.</p>
+      </div>
+      <div class="domain-card fade-up stagger-1">
+        <span class="domain-icon">&#x1F4DA;</span>
+        <h4>Reading</h4>
+        <p>Books, chapters, characters, themes. Build a companion wiki as you read.</p>
+      </div>
+      <div class="domain-card fade-up stagger-2">
+        <span class="domain-icon">&#x1F4BC;</span>
+        <h4>Business</h4>
+        <p>Meetings, decisions, requirements, stakeholders. A living project record.</p>
+      </div>
+      <div class="domain-card fade-up stagger-3">
+        <span class="domain-icon">&#x1F331;</span>
+        <h4>Personal</h4>
+        <p>Goals, journals, habits, reflections. A structured picture of your growth.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="section-label fade-up">Installation</div>
+    <h2 class="fade-up stagger-1">Up and running in 30 seconds</h2>
+    <p class="fade-up stagger-2">Choose whichever method works for you. Full install includes domain templates and extended documentation.</p>
+
+    <div class="install-block fade-up stagger-2">
+      <span class="label">Full install (recommended)</span>
+      <pre><span class="cmd">git clone</span> https://github.com/bellins14/wiki-skill ~/.claude/skills/wiki</pre>
+    </div>
+
+    <div class="install-block fade-up stagger-3">
+      <span class="label">Minimal install (just the skill file)</span>
+      <pre><span class="cmd">mkdir -p</span> ~/.claude/skills/wiki
+<span class="cmd">curl -sSL</span> https://raw.githubusercontent.com/bellins14/wiki-skill/main/SKILL.md \
+  -o ~/.claude/skills/wiki/SKILL.md</pre>
+    </div>
+
+    <div class="install-block fade-up stagger-4">
+      <span class="label">Or simply tell Claude Code</span>
+      <pre><span class="comment"># In a Claude Code session, say:</span>
+"Install the wiki skill from github.com/bellins14/wiki-skill"</pre>
+    </div>
+
+    <p class="install-note fade-up">Then open a project and type <code>/wiki-init</code> to get started.</p>
+  </section>
+
+  <!-- CREDITS -->
+  <section id="credits">
+    <div class="section-label fade-up">Credits</div>
+    <h2 class="fade-up stagger-1">Standing on the right shoulders</h2>
+
+    <div class="credits-card fade-up stagger-2">
+      <div class="icon">&#x1F9E0;</div>
+      <div>
+        <p>
+          This skill is a direct implementation of the <strong>LLM Wiki pattern</strong> by <strong>Andrej Karpathy</strong>. The core insight &mdash; that LLMs should <em>maintain</em> a persistent knowledge base instead of rebuilding context from scratch every time &mdash; comes from his work. Read the original document:
+          <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank">LLM Wiki &mdash; Karpathy's Gist</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>wiki-skill &middot; MIT License &middot; Created by <a href="https://github.com/bellins14" target="_blank">bellins14</a></p>
+    <div class="footer-links">
+      <a href="https://github.com/bellins14/wiki-skill" target="_blank">GitHub</a>
+      <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank">Original Pattern</a>
+      <a href="https://github.com/bellins14/wiki-skill/blob/main/LICENSE" target="_blank">License</a>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll shadow on nav
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    // Intersection observer for fade-in animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
