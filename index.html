@@ -543,21 +543,21 @@
         <div class="step-number">1</div>
         <div>
           <h3>Install &amp; initialize</h3>
-          <p>Add the skill to Claude Code and type <code>/wiki-init</code>. Claude scans your project, auto-detects the project type (research, reading, business, etc.), creates the wiki structure, and configures everything. No setup questions unless truly needed.</p>
+          <p>Add the skill to Claude Code and type <code>/wiki init</code>. Claude scans your project, auto-detects the project type (research, reading, business, etc.), creates the wiki structure, and configures everything. No setup questions unless truly needed.</p>
         </div>
       </div>
       <div class="step fade-up">
         <div class="step-number">2</div>
         <div>
           <h3>Feed it documents</h3>
-          <p>Drop files into <code>raw/inbox/</code> or paste content directly, then type <code>/wiki-ingest</code>. Claude reads each document, writes a summary page, identifies entities and concepts, creates cross-references, and flags contradictions with existing knowledge.</p>
+          <p>Drop files into <code>raw/inbox/</code> or paste content directly, then type <code>/wiki ingest</code>. Claude reads each document, writes a summary page, identifies entities and concepts, creates cross-references, and flags contradictions with existing knowledge.</p>
         </div>
       </div>
       <div class="step fade-up">
         <div class="step-number">3</div>
         <div>
           <h3>Query &amp; maintain</h3>
-          <p>Ask questions with <code>/wiki-query</code> &mdash; Claude answers from the wiki with citations, and you can save good answers as new wiki pages. Run <code>/wiki-update</code> to sync the wiki with your latest work, or <code>/wiki-lint</code> to catch gaps and contradictions.</p>
+          <p>Ask questions with <code>/wiki query</code> &mdash; Claude answers from the wiki with citations, and you can save good answers as new wiki pages. Run <code>/wiki update</code> to sync the wiki with your latest work, or <code>/wiki lint</code> to catch gaps and contradictions.</p>
         </div>
       </div>
     </div>
@@ -571,27 +571,27 @@
 
     <div class="commands-grid">
       <div class="command-card fade-up">
-        <code>/wiki-init</code>
+        <code>/wiki init</code>
         <h4>Initialize</h4>
         <p>Auto-detects your project and creates the wiki structure. Configures CLAUDE.md so every future session knows about the wiki.</p>
       </div>
       <div class="command-card fade-up stagger-1">
-        <code>/wiki-ingest</code>
+        <code>/wiki ingest</code>
         <h4>Add knowledge</h4>
         <p>Processes documents into structured wiki pages. Summaries, entities, concepts, and cross-references &mdash; all created automatically.</p>
       </div>
       <div class="command-card fade-up stagger-2">
-        <code>/wiki-query</code>
+        <code>/wiki query</code>
         <h4>Ask questions</h4>
         <p>Search your knowledge base. Claude reads relevant pages and synthesizes answers with citations. Save good answers as wiki pages.</p>
       </div>
       <div class="command-card fade-up stagger-3">
-        <code>/wiki-lint</code>
+        <code>/wiki lint</code>
         <h4>Health check</h4>
         <p>Find orphan pages, missing cross-references, contradictions between sources, stale content, and knowledge gaps.</p>
       </div>
       <div class="command-card fade-up stagger-4">
-        <code>/wiki-update</code>
+        <code>/wiki update</code>
         <h4>Stay in sync</h4>
         <p>Checks your recent git commits, file changes, and decisions against the wiki. Updates what's fallen out of date.</p>
       </div>
@@ -652,7 +652,7 @@
 "Install the wiki skill from github.com/bellins14/wiki-skill"</pre>
     </div>
 
-    <p class="install-note fade-up">Then open a project and type <code>/wiki-init</code> to get started.</p>
+    <p class="install-note fade-up">Then open a project and type <code>/wiki init</code> to get started.</p>
   </section>
 
   <!-- CREDITS -->
