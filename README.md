@@ -73,7 +73,7 @@ Install the wiki skill from github.com/bellins14/wiki-skill
 After installation, open a project in Claude Code and run:
 
 ```
-/wiki-init
+/wiki init
 ```
 
 Claude will auto-detect your project context and set everything up.
@@ -84,17 +84,19 @@ Claude will auto-detect your project context and set everything up.
 
 | Command | Description |
 |---|---|
-| `/wiki-init` | Initialize wiki (auto-detects context, minimal questions) |
-| `/wiki-ingest [doc?]` | Ingest a document from inline, file path, or `raw/inbox/` |
-| `/wiki-query <question>` | Query the wiki; answer includes wiki citations |
-| `/wiki-lint` | Health check: orphans, contradictions, stale pages, gaps |
-| `/wiki-update` | Sync wiki with current project state (git log, file changes, decisions) |
+| `/wiki init` | Initialize wiki (auto-detects context, minimal questions) |
+| `/wiki ingest [doc?]` | Ingest a document from inline, file path, or `raw/inbox/` |
+| `/wiki query <question>` | Query the wiki; answer includes wiki citations |
+| `/wiki lint` | Health check: orphans, contradictions, stale pages, gaps |
+| `/wiki update` | Sync wiki with current project state (git log, file changes, decisions) |
+
+> **Note:** Only `/wiki` is registered as a slash command. Subcommands are passed as arguments: `/wiki init`, `/wiki ingest`, etc.
 
 ---
 
 ## Setup behavior
 
-`/wiki-init` is designed to require **zero configuration** in most projects. Claude reads your existing files (README, CLAUDE.md, package.json, etc.) and infers everything it needs:
+`/wiki init` is designed to require **zero configuration** in most projects. Claude reads your existing files (README, CLAUDE.md, package.json, etc.) and infers everything it needs:
 
 - **Project name** — from package.json, pyproject.toml, or README
 - **Domain** — from file structure signals (notebooks → research, chapter files → reading, etc.)
@@ -113,9 +115,9 @@ The block is wrapped in `<!-- wiki-skill:begin -->` / `<!-- wiki-skill:end -->` 
 
 ---
 
-## How `/wiki-update` works
+## How `/wiki update` works
 
-`/wiki-update` keeps the wiki consistent with your project as it evolves. It:
+`/wiki update` keeps the wiki consistent with your project as it evolves. It:
 
 1. Reads `git log` for recent commits (if git is available)
 2. Checks for files modified since the last wiki log entry
@@ -145,9 +147,9 @@ Each domain pre-configures appropriate entity types, page templates, and wiki st
 ## Tips
 
 - **Obsidian** pairs well with this wiki — open the `wiki/` directory as a vault to get the graph view, backlinks, and Dataview queries over page frontmatter.
-- **Obsidian Web Clipper** converts web articles to markdown. Drop clipped articles in `raw/inbox/` and run `/wiki-ingest`.
+- **Obsidian Web Clipper** converts web articles to markdown. Drop clipped articles in `raw/inbox/` and run `/wiki ingest`.
 - The `wiki/log.md` is grep-friendly: `grep "^## \[" wiki/log.md | tail -10` returns the last 10 operations.
-- Saved `/wiki-query` answers become first-class wiki pages — your explorations compound just like ingested sources.
+- Saved `/wiki query` answers become first-class wiki pages — your explorations compound just like ingested sources.
 - The `wiki/` directory is just a git repo of markdown files. Version history, branching, and collaboration come for free.
 
 ---

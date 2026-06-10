@@ -4,11 +4,11 @@ Reference for edge cases, advanced usage, and implementation notes for each wiki
 
 ---
 
-## `/wiki-init`
+## `/wiki init`
 
 ### Re-initialization
 
-When run on an existing wiki, `/wiki-init` is non-destructive:
+When run on an existing wiki, `/wiki init` is non-destructive:
 - Verifies `wiki/`, `wiki/sources/`, `wiki/entities/`, `wiki/concepts/`, `wiki/queries/` exist — creates missing ones
 - Checks `wiki/index.md` and `wiki/log.md` exist — creates if missing (does not overwrite)
 - Checks CLAUDE.md for the `<!-- wiki-skill:begin -->` marker:
@@ -27,7 +27,7 @@ If the user explicitly requests a domain change (e.g., "switch this wiki to rese
 
 ---
 
-## `/wiki-ingest`
+## `/wiki ingest`
 
 ### Document types
 
@@ -59,7 +59,7 @@ When newly ingested content contradicts an existing wiki page:
 
 ### Batch ingest from `raw/inbox/`
 
-When running `/wiki-ingest` with no arguments and multiple files exist in `raw/inbox/`:
+When running `/wiki ingest` with no arguments and multiple files exist in `raw/inbox/`:
 - List the files found
 - Ask: "Process all at once or one at a time?"
 - "All at once" → process sequentially, report a summary at the end
@@ -73,7 +73,7 @@ After ingesting a file from `raw/inbox/`:
 
 ---
 
-## `/wiki-query`
+## `/wiki query`
 
 ### Answer format
 
@@ -101,7 +101,7 @@ For questions requiring synthesis across many pages:
 
 ---
 
-## `/wiki-lint`
+## `/wiki lint`
 
 ### Orphan detection
 
@@ -137,7 +137,7 @@ A page is stale if:
 
 ---
 
-## `/wiki-update`
+## `/wiki update`
 
 ### Determining the last update timestamp
 

@@ -1,6 +1,6 @@
 ---
 name: wiki
-description: "Implements Karpathy's LLM Wiki pattern — a persistent, Claude-maintained knowledge base for any project. Triggers on: 'wiki', 'knowledge base', '/wiki-init', '/wiki-ingest', '/wiki-query', '/wiki-lint', '/wiki-update', or when the project has a wiki/ directory or CLAUDE.md contains a Wiki System section. Use to build and maintain structured, cross-referenced markdown knowledge that compounds over time instead of disappearing into chat history. Also triggers when the user asks Claude to track, remember, or maintain information across sessions in a structured way."
+description: "Implements Karpathy's LLM Wiki pattern — a persistent, Claude-maintained knowledge base for any project. Triggers on: 'wiki', 'knowledge base', '/wiki', or when the project has a wiki/ directory or CLAUDE.md contains a Wiki System section. Use to build and maintain structured, cross-referenced markdown knowledge that compounds over time instead of disappearing into chat history. Also triggers when the user asks Claude to track, remember, or maintain information across sessions in a structured way."
 ---
 
 # Wiki Skill
@@ -13,13 +13,17 @@ Based on [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf5
 
 ## Commands
 
+All commands are invoked via `/wiki <subcommand>`. The skill is registered as `/wiki` — subcommands are passed as arguments, not as separate slash commands.
+
 | Command | Description |
 |---|---|
-| `/wiki-init` | Initialize wiki for this project (auto-detects context) |
-| `/wiki-ingest [doc?]` | Ingest document(s) into the wiki |
-| `/wiki-query <question>` | Query the wiki with citations |
-| `/wiki-lint` | Health check: orphans, contradictions, gaps |
-| `/wiki-update` | Sync wiki with current project state |
+| `/wiki init` | Initialize wiki for this project (auto-detects context) |
+| `/wiki ingest [doc?]` | Ingest document(s) into the wiki |
+| `/wiki query <question>` | Query the wiki with citations |
+| `/wiki lint` | Health check: orphans, contradictions, gaps |
+| `/wiki update` | Sync wiki with current project state |
+
+> **Note:** Only `/wiki` is registered. Always use `/wiki <subcommand>` or natural language ("ingest the document in inbox").
 
 ---
 
@@ -88,7 +92,7 @@ Setup: domain=<domain>, language=<language>
 
 ## Command Handlers
 
-### `/wiki-init`
+### `/wiki init`
 
 Runs the auto-setup flow above. If wiki already exists:
 1. Verify directory structure (create any missing dirs)
@@ -96,7 +100,7 @@ Runs the auto-setup flow above. If wiki already exists:
 3. Report wiki stats: page count, source count, last operation date
 4. Do not overwrite existing content
 
-### `/wiki-ingest [document?]`
+### `/wiki ingest [document?]`
 
 **Input source** (priority order):
 1. Document content pasted inline in the message
@@ -114,9 +118,9 @@ Runs the auto-setup flow above. If wiki already exists:
 
 If multiple files are in `raw/inbox/`, ask: process all at once or one at a time?
 
-Saved answers from `/wiki-query` can also be filed as new wiki pages — the output compounds the knowledge base.
+Saved answers from `/wiki query` can also be filed as new wiki pages — the output compounds the knowledge base.
 
-### `/wiki-query <question>`
+### `/wiki query <question>`
 
 1. Read `wiki/index.md` to identify relevant pages
 2. Read those pages
@@ -124,7 +128,7 @@ Saved answers from `/wiki-query` can also be filed as new wiki pages — the out
 4. Ask: "Save this as a wiki page?" — if yes, write to `wiki/queries/<slug>.md`
 5. Log to `wiki/log.md`: `## [YYYY-MM-DD] query | <question (truncated)>`
 
-### `/wiki-lint`
+### `/wiki lint`
 
 Scan the wiki and report:
 
@@ -139,7 +143,7 @@ Scan the wiki and report:
 
 Output a structured report. For each issue, ask whether to fix it immediately or skip. Read `references/commands.md` for extended lint rules.
 
-### `/wiki-update`
+### `/wiki update`
 
 Consistency sync between project state and wiki.
 
@@ -174,11 +178,11 @@ Changed: <list of updated pages>
 
 | Type | Path | Created by |
 |---|---|---|
-| Source summary | `wiki/sources/<slug>.md` | `/wiki-ingest` |
-| Entity | `wiki/entities/<slug>.md` | `/wiki-ingest`, `/wiki-update` |
-| Concept | `wiki/concepts/<slug>.md` | `/wiki-ingest`, `/wiki-update` |
-| Query | `wiki/queries/<slug>.md` | `/wiki-query` (on request) |
-| Overview | `wiki/overview.md` | manual or `/wiki-lint` suggestion |
+| Source summary | `wiki/sources/<slug>.md` | `/wiki ingest` |
+| Entity | `wiki/entities/<slug>.md` | `/wiki ingest`, `/wiki update` |
+| Concept | `wiki/concepts/<slug>.md` | `/wiki ingest`, `/wiki update` |
+| Query | `wiki/queries/<slug>.md` | `/wiki query` (on request) |
+| Overview | `wiki/overview.md` | manual or `/wiki lint` suggestion |
 
 ### Frontmatter
 

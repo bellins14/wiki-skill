@@ -1,6 +1,6 @@
 # Setup — Detailed Flow
 
-Reference for the auto-setup process run during `/wiki-init` and on first skill trigger.
+Reference for the auto-setup process run during `/wiki init` and on first skill trigger.
 
 ---
 
